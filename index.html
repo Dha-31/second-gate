@@ -36,11 +36,20 @@
 <button id="nextFlight" class="skip">Add another flight</button>
 <div class="actions"><h2 id="flightTitle"></h2><button id="update">New aircraft notice</button></div>
 <div id="notice" role="status"></div>
+<div id="manual" hidden>
+<h3>Check this flight against airline limits</h3>
+<p class="fine">Enter the maximum wheelchair dimensions supplied by the operating airline for this flight. These limits reset when you edit the flight and are excluded from saved files.</p>
+<div class="fields">
+<label>Max width (cm)<input inputmode="decimal" maxlength="9" autocomplete="off"></label>
+<label>Max height (cm)<input inputmode="decimal" maxlength="9" autocomplete="off"></label>
+<label>Max length (cm)<input inputmode="decimal" maxlength="9" autocomplete="off"></label>
+</div>
+</div>
 <div id="diagram" aria-hidden="true"></div>
 <div id="numbers"></div>
 <p class="fine">Each aircraft shows its limit, then the margin (limit minus chair). Negative means over. A dash means unconfirmed.</p>
 <div id="options"></div>
-<button class="primary" id="prepare">Prepare message ↗</button>
+<button id="prepare">Optional · Draft a question for the airline</button>
 <p class="fine">Dimensions only. Confirm carriage, weight, batteries and handling with the operator. <button data-open="sources">Qantas §7.7</button></p>
 </section></div>
 <footer>Independent tool · No booking access · No automatic saving or uploads</footer>

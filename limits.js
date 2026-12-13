@@ -24,9 +24,9 @@
     });
   }
 
-  function compare(size, model) {
+  function compare(size, model, supplied) {
     const limits = Object.hasOwn(models, model)
-      ? [...models[model]] : [null, null, null];
+      ? [...models[model]] : measurements(supplied || []);
     const margins = limits.map((limit, i) => {
       if (limit === null || size[i] === null) return null;
       return Number((limit - size[i]).toPrecision(12));
@@ -37,13 +37,13 @@
     return { limits, margins, status };
   }
 
-  function check(dims, leg) {
+  function check(dims, leg, supplied) {
     const size = measurements(dims);
     const applicable = leg.confirmed === true && leg.domestic === true &&
       ['Qantas', 'QantasLink'].includes(leg.carrier);
     return {
       old: compare(size, applicable ? leg.before : null),
-      current: compare(size, applicable ? leg.after : null)
+      current: compare(size, applicable ? leg.after : null, applicable ? null : supplied)
     };
   }
 

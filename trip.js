@@ -18,6 +18,12 @@ const inputs = axes.map((axis,i) => {
   return input;
 });
 const dims = () => inputs.map(i=>i.value);
+const airlineLimits = new WeakMap();
+const maxima = [...document.querySelectorAll('#manual input')];
+for(const input of maxima) input.oninput=()=>{
+  airlineLimits.set(legs[selected],maxima.map(field=>field.value));
+  render();
+};
 const fmt = m => m === null ? '—' : (m>0?'+':'')+m;
 const labels={new:'New conflict',persistent:'Still over',resolved:'Cleared',unchanged:'No change',within:'Within both',unknown:'Unknown'};
 function summary({old,current},changes){
@@ -28,13 +34,14 @@ function summary({old,current},changes){
   return 'Within limits';
 }
 function inspect(values,leg){
-  const result=Gate.check(values,leg);
+  const result=Gate.check(values,leg,airlineLimits.get(leg));
   const changes=Gate.changes(values,leg);
   const rank=changes.includes('new')?0:result.current.status==='over'?1:
     changes.includes('unknown')?2:leg.before!==leg.after?3:4;
   return {result,changes,rank};
 }
 function pending(leg){
+  if(airlineLimits.get(leg)?.some(Boolean)) return 'Airline limits entered · Check transport approval';
   if(leg.scope==='international') return 'Outside domestic scope';
   if(!leg.carrier && !leg.after) return 'Find operator and current aircraft';
   if(!leg.carrier) return 'Find operating carrier';
@@ -115,8 +122,7 @@ function render(){
   const notice = $('#notice');
   notice.className = current.status==='within' && !old.limits[0] ? 'unknown' : current.status;
   const title = document.createElement('strong');
-  title.textContent = conflicts.join(' · ') || (current.status==='within'?'Within published dimensions':'Confirmation needed');
-  $('#overview').textContent=(demo?'Example · ':'')+'Flight '+(selected+1)+' · '+title.textContent+' ↓';
+  title.textContent = conflicts.join(' · ');
   const reason = leg.scope==='international' ? 'International flight outside this table’s scope. Ask the operator for limits.' :
     !leg.confirmed ? pending(leg)+'. Use Edit to update the flight.' :
     !current.limits[0] ? 'Check the operator, aircraft and applicable limits.' :
@@ -124,17 +130,38 @@ function render(){
     old.status==='unknown' ? 'Original comparison unavailable.' :
     current.status==='over' ? 'Reconfirm transport with the operator.' :
     current.margins.includes(0) ? 'At a limit exactly. Confirm with the operator.' : 'Confirm transport with the operator.';
-  notice.replaceChildren(title,(leg.carrier==='Other'?leg.operator||'Other operator':leg.carrier||'Unknown operator')+' · '+summary(result,changes)+'. '+reason);
+  const manual=!leg.confirmed;
+  $('#manual').hidden=!manual;
+  maxima.forEach((field,i)=>{
+    const value=airlineLimits.get(leg)?.[i]||'';
+    if(field.value!==value) field.value=value;
+  });
+  const custom=manual && current.limits.some(Boolean);
+  const answer=document.createElement('p');
+  answer.textContent=leg.carrier==='Qantas' && leg.domestic
+    ? 'Qantas carries powered wheelchairs in the hold. Confirm battery approval, weight and assistance to your seat.'
+    : 'Confirm cabin or hold arrangements, battery approval, weight and help to your seat with the operating airline.';
+  if(current.status==='over') title.textContent='Chair exceeds limits · '+title.textContent;
+  else if(current.status==='within') title.textContent='Chair fits the size limits · Transport still needs approval';
+  else title.textContent='Can my chair travel? Confirmation needed';
+  $('#overview').textContent=(demo?'Example · ':'')+'Flight '+(selected+1)+' · '+title.textContent+' ↓';
+  const detail=custom?'Using the limits you entered for this flight.'+(current.margins.includes(null)?' Complete all dimensions for a full check.':''):
+    leg.scope==='international'?'This international route has no verified limits here. The aircraft model alone cannot establish acceptance.':
+    summary(result,changes)+'. '+reason;
+  notice.replaceChildren(title,detail,answer);
+  $('#numbers').hidden=$('#numbers + p').hidden=manual;
+  $('#diagram').hidden=manual && !(current.limits[0] && current.limits[1] && size[0] && size[1]);
   const scale = Math.min(1.45,190/Math.max(size[1],old.limits[1],current.limits[1],1),185/Math.max(size[0],old.limits[0],current.limits[0],1));
   const longest=Math.max(1,size[2],old.limits[2],current.limits[2]);
-  $('#diagram').innerHTML = drawing('Before',leg.before,old,size,scale,longest)+drawing('After',leg.after,current,size,scale,longest);
+  $('#diagram').innerHTML = manual ? drawing('Current',leg.after,current,size,scale,longest) :
+    drawing('Before',leg.before,old,size,scale,longest)+drawing('After',leg.after,current,size,scale,longest);
   const cell=(r,i)=>'<td>'+(r.limits[i]??'—')+' <b class="'+(r.margins[i]<0?'bad':r.margins[i]===null?'':'good')+'">'+fmt(r.margins[i])+'</b></td>';
   const header=(side,model)=>'<th scope="col">'+side+'<br>'+(Object.hasOwn(Gate.models,model)?model:'Unknown')+'</th>';
   $('#numbers').innerHTML='<table aria-label="Centimetres. Each aircraft column gives the limit then signed margin."><thead><tr><th>cm</th><th>Chair</th>'+header('Before',leg.before)+header('After',leg.after)+'<th>Change</th></tr></thead><tbody>'+
     axes.map((axis,i)=>'<tr><th scope="row">'+axis+'</th><td>'+ (size[i]??'—')+'</td>'+cell(old,i)+cell(current,i)+'<td class="'+changes[i]+'">'+labels[changes[i]]+'</td></tr>').join('')+'</tbody></table>';
   const options=$('#options');
   options.replaceChildren();
-  options.hidden=current.status!=='over'||current.margins.includes(null);
+  options.hidden=manual||current.status!=='over'||current.margins.includes(null);
   if(!options.hidden){
     const models=Gate.alternatives(values,leg);
     const heading=document.createElement('strong');
@@ -193,7 +220,7 @@ function scopeHint(){
   fields.confirmed.disabled=!supported || route?.scope!=='domestic' || !fields.after.value;
   if(fields.confirmed.disabled) fields.confirmed.checked=false;
   $('#scopeHint').textContent=!route?'Complete both locations to check eligibility.':
-    route.scope!=='domestic'?'Save this flight to ask the operator about its limits.':
+    route.scope!=='domestic'?'No verified international limits here. After saving, enter the limits from your airline to check size.':
     !supported?'You can save this flight without applying Qantas limits.':
     !fields.after.value?'You can save without an aircraft and ask the operator to confirm it.':
     'Leave unchecked if unsure. Changing flight details resets this confirmation.';

@@ -1,5 +1,9 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+#notice p{margin:8px 0 0}
+#manual{padding:14px 0}
+#manual h3{margin:0}
+#diagram figure:only-child{margin:auto;width:min(100%,360px)}
 :root{--blue:#073fdb;--edge:#cbd6e6;--ink:#0b162e}
 body{margin:0;color:var(--ink);background:#edf3fb;font:16px/1.45 "Segoe UI",Arial,sans-serif}
 main,nav{width:min(1240px,94%);margin:auto}
