@@ -3,10 +3,10 @@ const $ = s => document.querySelector(s);
 const axes = ['Width','Height','Length'];
 const blank = () => ({route:'',carrier:'',before:'',after:'',confirmed:false});
 let legs = [
-  {route:'MEL → SYD',carrier:'Qantas',before:'A330',after:'A330',confirmed:true},
-  {route:'SYD → CBR',carrier:'Qantas',before:'Dash 8',after:'B737',confirmed:true}
+  {route:'MEL → SYD',carrier:'Qantas',before:'A330',after:'A330',domestic:true,scope:"domestic",confirmed:true},
+  {route:'SYD → CBR',carrier:'Qantas',before:'Dash 8',after:'B737',domestic:true,scope:"domestic",confirmed:true}
 ];
-let selected = 1, demo = true, editing;
+let selected = 1, demo = true, editing, starting = false;
 const fields = $('#edit').elements;
 const inputs = axes.map((axis,i) => {
   const label = document.createElement('label');
@@ -19,11 +19,20 @@ const inputs = axes.map((axis,i) => {
 });
 const dims = () => inputs.map(i=>i.value);
 const fmt = m => m === null ? '—' : (m>0?'+':'')+m;
-const states = {within:'Within limits',over:'Over limit',unknown:'Confirm details'};
-function summary({old,current}){
-  if(old.status === 'within' && current.status === 'over') return 'New conflict';
-  if(old.status === 'over' && current.status === 'within') return 'Conflict cleared';
-  return states[current.status];
+const labels={new:'New conflict',persistent:'Still over',resolved:'Cleared',unchanged:'No change',within:'Within both',unknown:'Unknown'};
+function summary({old,current},changes){
+  if(current.status==='unknown') return 'Confirm details';
+  if(!old.limits[0]) return (current.status==='over'?'Over now':'Within now')+' · Change unknown';
+  const tags=['new','persistent','resolved'].filter(key=>changes.includes(key));
+  if(tags.length) return tags.map(key=>labels[key]).join(' + ');
+  return 'Within limits';
+}
+function inspect(values,leg){
+  const result=Gate.check(values,leg);
+  const changes=Gate.changes(values,leg);
+  const rank=changes.includes('new')?0:result.current.status==='over'?1:
+    changes.includes('unknown')?2:leg.before!==leg.after?3:4;
+  return {result,changes,rank};
 }
 function render(){
   const values = dims(), size = Gate.measurements(values);
@@ -34,15 +43,33 @@ function render(){
   $('#add').hidden = !legs[0].route;
   $('#prepare').disabled = !legs[selected].route;
   $('#list').replaceChildren();
+  const checks=legs.map(leg=>inspect(values,leg));
+  const queue=$('#queue');
+  queue.replaceChildren();
+  const priority=checks.map((item,i)=>({...item,i})).sort((a,b)=>a.rank-b.rank);
+  for(const {rank,i,result,changes} of priority){
+    if(rank===4) continue;
+    const jump=document.createElement('button');
+    const over=axes.flatMap((axis,j)=>{
+      if(!(result.current.margins[j]<0)) return [];
+      const label=changes[j]==='unknown'?'Over now':labels[changes[j]];
+      return [axis+' · '+label+' ('+(-result.current.margins[j])+' cm)'];
+    });
+    const task=over.length?over.join(' / '):rank===2?'Verify missing details':'Reconfirm changed aircraft';
+    jump.textContent='Flight '+(i+1)+' · '+task+' →';
+    jump.onclick=()=>$('#list').children[i].firstElementChild.click();
+    queue.append(jump);
+  }
+  if(!queue.children.length) queue.textContent='No dimensional conflicts found. Confirm all arrangements with the operator.';
   legs.forEach((leg,i)=>{
-    const result = Gate.check(values,leg);
+    const {result,changes}=checks[i];
     const row = document.createElement('div');
     row.className = 'flight'+(i===selected?' active':'');
     const choose = document.createElement('button'), edit = document.createElement('button');
     choose.setAttribute('aria-pressed',i===selected);
     choose.textContent = (i+1)+'  ·  '+(leg.route || 'Add flight details');
     const sub = document.createElement('small');
-    sub.textContent = (leg.before||'Unknown')+' → '+(leg.after||'Unknown')+' · '+summary(result);
+    sub.textContent = (leg.before||'Unknown')+' → '+(leg.after||'Unknown')+' · '+summary(result,changes);
     if(result.current.status==='over') sub.className='bad';
     choose.append(sub);
     choose.onclick = ()=>{
@@ -57,29 +84,44 @@ function render(){
     row.append(choose,edit);
     $('#list').append(row);
   });
-  const leg = legs[selected], result = Gate.check(values,leg);
+  const leg=legs[selected], {result,changes}=checks[selected];
+  $('#flightTitle').textContent=(demo?'Example · ':'')+'Flight '+(selected+1)+' · '+leg.route;
   const {old,current} = result;
   const conflicts = current.margins.map((m,i)=>m<0 ? -m+' cm over '+axes[i].toLowerCase()+' limit':'').filter(Boolean);
   const notice = $('#notice');
-  notice.className = current.status;
+  notice.className = current.status==='within' && !old.limits[0] ? 'unknown' : current.status;
   const title = document.createElement('strong');
   title.textContent = conflicts.join(' · ') || (current.status==='within'?'Within published dimensions':'Confirmation needed');
   $('#overview').textContent=(demo?'Example · ':'')+'Flight '+(selected+1)+' · '+title.textContent+' ↓';
-  const reason = !current.limits[0] ? 'Check the operator, aircraft and applicable limits.' :
+  const reason = leg.scope==='international' ? 'International flight outside this table’s scope. Ask the operator for limits.' :
+    !leg.confirmed ? 'Ask the operator which rules apply. Edit the flight to confirm scope.' :
+    !current.limits[0] ? 'Check the operator, aircraft and applicable limits.' :
     current.margins.includes(null) ? 'Some measurements are missing or invalid.' :
     old.status==='unknown' ? 'Original comparison unavailable.' :
     current.status==='over' ? 'Reconfirm transport with the operator.' :
     current.margins.includes(0) ? 'At a limit exactly. Confirm with the operator.' : 'Confirm transport with the operator.';
-  notice.replaceChildren(title,(leg.route||'Flight '+(selected+1))+' · '+(leg.carrier||'Unknown operator')+' · '+summary(result)+'. '+reason);
+  notice.replaceChildren(title,(leg.carrier==='Other'?leg.operator||'Other operator':leg.carrier||'Unknown operator')+' · '+summary(result,changes)+'. '+reason);
   const scale = Math.min(1.45,190/Math.max(size[1],old.limits[1],current.limits[1],1),185/Math.max(size[0],old.limits[0],current.limits[0],1));
   $('#diagram').innerHTML = drawing('Before',leg.before,old,size,scale)+drawing('After',leg.after,current,size,scale);
-  const cell = (r,i)=>'<td>'+(r.limits[i]??'—')+' <b class="'+(r.margins[i]<0?'bad':'good')+'">'+fmt(r.margins[i])+'</b></td>';
-  $('#numbers').innerHTML = '<table aria-label="Dimensions in centimetres"><thead><tr><th>cm</th><th>Chair</th><th>Before<br>Limit / margin</th><th>After<br>Limit / margin</th></tr></thead><tbody>'+
-    axes.map((axis,i)=>'<tr><th scope="row">'+axis+'</th><td>'+(size[i]??'—')+'</td>'+cell(old,i)+cell(current,i)+'</tr>').join('')+'</tbody></table>';
+  const cell=(r,i)=>'<td>'+(r.limits[i]??'—')+' <b class="'+(r.margins[i]<0?'bad':r.margins[i]===null?'':'good')+'">'+fmt(r.margins[i])+'</b></td>';
+  const header=(side,model)=>'<th scope="col">'+side+'<br>'+(Object.hasOwn(Gate.models,model)?model:'Unknown')+'</th>';
+  $('#numbers').innerHTML='<table aria-label="Centimetres. Each aircraft column gives the limit then signed margin."><thead><tr><th>cm</th><th>Chair</th>'+header('Before',leg.before)+header('After',leg.after)+'<th>Change</th></tr></thead><tbody>'+
+    axes.map((axis,i)=>'<tr><th scope="row">'+axis+'</th><td>'+ (size[i]??'—')+'</td>'+cell(old,i)+cell(current,i)+'<td class="'+changes[i]+'">'+labels[changes[i]]+'</td></tr>').join('')+'</tbody></table>';
+  const options=$('#options');
+  options.replaceChildren();
+  options.hidden=current.status!=='over'||current.margins.includes(null);
+  if(!options.hidden){
+    const models=Gate.alternatives(values,leg);
+    const heading=document.createElement('strong');
+    heading.textContent=models.length?'Aircraft to ask about':'Ask about other arrangements';
+    options.append(heading,models.length
+      ? models.join(', ')+' meet all three size limits in this table. Check route availability and carriage with the operator.'
+      : 'None of the six aircraft in this table meets all three measurements.');
+  }
 }
 function drawing(side,model,result,size,s){
   const [W,H] = result.limits.map(x=>x*s), [w,h] = size.map(x=>x*s);
-  const label = '<figure>'+side+' · '+(model||'Unknown');
+  const label = '<figure>'+side+' · '+(Object.hasOwn(Gate.models,model)?model:'Unknown');
   if(!W||!w||!h) return label+'<p>Width or height unavailable</p></figure>';
   const x=157-W/2, y=205-H;
   const hatch=(a,b,c,d)=>'<rect x="'+a+'" y="'+b+'" width="'+c+'" height="'+d+'" fill="url(#'+side+')" stroke="#c43315"/>';
@@ -106,53 +148,73 @@ for(const field of [fields.before,fields.after]){
   field.add(new Option('Unknown / other',''));
   for(const model of Object.keys(Gate.models)) field.add(new Option(model,model));
 }
-function operator(){
+function scopeHint(){
+  const supported=['Qantas','QantasLink'].includes(fields.carrier.value);
   $('#other').hidden=fields.carrier.value!=='Other';
-  fields.confirmed.disabled=!['Qantas','QantasLink'].includes(fields.carrier.value);
+  fields.confirmed.disabled=!supported || fields.scope.value!=='domestic' || !fields.after.value;
+  if(fields.confirmed.disabled) fields.confirmed.checked=false;
+  $('#scopeHint').textContent=fields.confirmed.disabled
+    ? 'Only supported Australian domestic flights with a known current aircraft can be compared. You can still save and ask the operator.'
+    : 'Leave unchecked if unsure. Changing flight details resets this confirmation.';
 }
-fields.carrier.onchange=()=>{fields.confirmed.checked=false;operator()};
-function openEditor(i){
+for(const key of ['carrier','route','before','after','scope']){
+  fields[key].oninput=()=>{
+    fields.confirmed.checked=false;
+    if(key==='route') fields.scope.value='';
+    scopeHint();
+  };
+}
+function openEditor(i,mode='edit'){
+  starting=mode==='start';
   editing=i;
-  const leg=legs[i]||blank();
-  for(const key of ['route','before','after','carrier']) fields[key].value=leg[key];
-  fields.operator.value=leg.operator||'';
+  const leg=starting ? blank() : {...(legs[i]||blank())};
+  if(mode==='update'){
+    leg.before=leg.after;
+    leg.after='';
+    leg.carrier='';
+    leg.operator='';
+    leg.scope='';
+    leg.confirmed=false;
+  }
+  $('#editTitle').textContent=starting?'Start my trip':mode==='update'?'New aircraft notice':'Flight details';
+  for(const key of ['route','before','after','carrier','scope','operator']) fields[key].value=leg[key]||'';
   fields.confirmed.checked=leg.confirmed;
-  operator();
-  $('#remove').hidden=!legs[i]||legs.length===1;
+  scopeHint();
+  $('#remove').hidden=mode!=='edit'||!legs[i]||legs.length===1;
   $('#editor').showModal();
 }
 $('#edit').onsubmit=e=>{
   e.preventDefault();
   const leg=Object.fromEntries(new FormData(e.target));
-  leg.confirmed=fields.confirmed.checked && !fields.confirmed.disabled;
+  leg.domestic=leg.scope==='domestic';
+  leg.confirmed=fields.confirmed.checked && !fields.confirmed.disabled && leg.domestic;
+  if(leg.carrier!=='Other') delete leg.operator;
+  if(starting){
+    demo=false;
+    legs=[];
+    inputs.forEach(input=>input.value='');
+    $('#mode').textContent='Reload example';
+  }
   legs[editing]=leg;
   selected=editing;
   $('#editor').close();
   render();
-  if(inputs.some(input=>!input.value)) inputs.find(input=>!input.value).focus();
-  else $('#result').focus();
+  const missing=inputs.find(input=>!input.value);
+  (missing||$('#result')).focus();
 };
 $('#remove').onclick=()=>{
   legs.splice(editing,1);
-  selected=Math.min(editing,legs.length-1);
+  if(editing<selected) selected--;
+  selected=Math.min(selected,legs.length-1);
   $('#editor').close();
   render();
-  $('#list button').focus();
+  $('.active button').focus();
 };
 $('#add').onclick=()=>openEditor(legs.length);
+$('#update').onclick=()=>openEditor(selected,'update');
 $('#mode').onclick=()=>{
-  if(!demo){
-    if(confirm('Clear this trip and reload the simulated example?')) location.reload();
-    return;
-  }
-  demo=false;
-  legs=[blank()];
-  selected=0;
-  inputs.forEach(input=>input.value='');
-  $('#mode').textContent='Reload example';
-  render();
-  inputs[0].focus();
-  openEditor(0);
+  if(demo) openEditor(0,'start');
+  else if(confirm('Clear this trip and reload the simulated example?')) location.reload();
 };
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>$('#'+b.dataset.open).showModal());
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
