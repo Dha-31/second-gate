@@ -48,6 +48,6 @@ Three independent AI walkthroughs used the site with emulated touch, keyboard na
 
 ## AI use
 
-OpenAI Codex and its parallel agents performed the main development, research, source checks, interface design, SVG drawing, logic, automated tests, documentation and demo scripting. OpenAI Image Generation supplied a concept reference. The displayed figures are rendered from calculated values. The project uses new code and no bundled third-party libraries.
+The original project concept, problem selection, core functionality, and overall product design were developed by me. OpenAI Codex and its parallel agents assisted with parts of the technical development, research, source verification, interface implementation, SVG drawing, logic implementation, automated testing, documentation, and demo scripting. OpenAI Image Generation provided a visual concept reference. The displayed figures are rendered from calculated values. The project uses newly written code and no bundled third-party libraries.
 
-Codex also assembled the demonstration from real browser captures using Playwright and FFmpeg. Microsoft Zira provides synthetic English narration. The itinerary is fictional. No passenger interview, airline response or sent message is depicted.
+Codex also assisted in producing the demonstration video from real browser captures using Playwright and FFmpeg. Microsoft Zira provides synthetic English narration. The itinerary is fictional. No passenger interview, airline response, or sent message is depicted.
