@@ -85,6 +85,8 @@ globalThis.Routes=(()=>{
     const result=describe(a,b,number.trim());
     const msg=document.querySelector('#scope');
     msg.textContent=duplicate?'Choose different departure and arrival airports.':
+      !result && from.city.value && !a?'Choose your departure airport above.':
+      !result && to.city.value && !b?'Choose your arrival airport above.':
       !result?'Choose both cities. No airport codes needed.':
       result.scope==='domestic'?'Within Australia · Confirm the rules below.':
       'Outside Australia’s domestic network · Ask the operating airline for limits.';
