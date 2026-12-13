@@ -40,8 +40,8 @@
   function check(dims, leg) {
     const size = measurements(dims);
     return {
-      old: compare(size, leg.confirmed === false ? null : leg.carrier, leg.before),
-      current: compare(size, leg.confirmed === false ? null : leg.carrier, leg.after)
+      old: compare(size, leg.confirmed === true ? leg.carrier : null, leg.before),
+      current: compare(size, leg.confirmed === true ? leg.carrier : null, leg.after)
     };
   }
 

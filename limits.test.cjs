@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 require('./limits.js');
 const { check, message, models } = globalThis.Gate;
 const chair = ['70', '100', '110'];
-const leg = { route: 'Example leg', carrier: 'Qantas', before: 'Dash 8', after: 'B737' };
+const leg = { confirmed: true, route: 'Example leg', carrier: 'Qantas', before: 'Dash 8', after: 'B737' };
 
 test('A wider B737 still introduces a height conflict', () => {
   assert.deepEqual(check(chair, leg), {
@@ -61,4 +61,14 @@ test('Unknown aircraft or carrier never inherits a limit', () => {
     assert.doesNotMatch(message(chair, { ...leg, carrier }), /Table 1|exceeds/);
   }
   assert.equal(check(chair, { ...leg, before: '' }).current.status, 'over');
+});
+
+test('The operator and aircraft alone cannot establish applicability', () => {
+  for (const carrier of ['Qantas', 'QantasLink']) {
+    for (const confirmed of [false, undefined]) {
+      const flight = { ...leg, carrier, confirmed };
+      assert.equal(check(chair, flight).current.status, 'unknown');
+      assert.doesNotMatch(message(chair, flight), /Table 1|exceeds/);
+    }
+  }
 });
