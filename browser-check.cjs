@@ -17,15 +17,55 @@ async function run(browser) {
   const edit = () => tap('.active button:last-child');
   const escape = () => page.keyboard.press('Escape');
   const set = (field, value) => find('[name='+field+']').selectOption(value);
-  const route = find('[name=route]');
+  const route = find('[name=number]');
+  async function place(key,country,city,code){
+    await set(key+'Country',country);
+    await set(key+'City',city);
+    if(code) await tap('[name='+key+'Airport][value='+code+']');
+  }
   const confirmed = find('[name=confirmed]');
   const inputs = find('#dims input');
   await page.goto(pathToFileURL(join(__dirname,'index.html')).href);
+  assert.deepEqual(await inputs.evaluateAll(items=>items.map(x=>x.value)),['','','']);
+  assert.equal(await find('.flight').count(),0);
+  assert(!await find('#result').isVisible());
+  await tap('#first');
+  assert.equal(await find('[name=fromCountry]').inputValue(),'');
+  await place('from','CN','Beijing','PEK');
+  await place('to','CN','Beijing','PEK');
+  assert(!await find('#edit').evaluate(form=>form.checkValidity()));
+  await place('to','CN','Shanghai','SHA');
+  assert(await find('#edit').evaluate(form=>form.checkValidity()));
+  assert.equal(await find('[name=toAirport]').count(),2);
+  await set('toCountry','AU');
+  assert.equal(await find('[name=toCity]').inputValue(),'');
+  assert.equal(await find('[name=toAirport]').count(),0);
+  await set('before','A330');
+  await tap('#same');
+  assert.equal(await find('[name=after]').inputValue(),'A330');
+  await escape();
+  await inputs.first().fill('72');
+  await tap('#mode');
   assert.match(await note(),/16 cm over height/);
   await tap('#mode');
-  await escape();
+  assert.equal(await inputs.first().inputValue(),'72');
+  await tap('#mode');
   assert.equal(await find('.flight').count(),2);
   assert.match(await find('#flightTitle').innerText(),/CBR/);
+  const stripes=async()=>find('#diagram figure').evaluateAll(nodes=>nodes.map(node=>node.querySelectorAll('.excess').length));
+  assert.deepEqual(await stripes(),[0,1]);
+  await inputs.nth(1).fill('84');
+  assert.deepEqual(await stripes(),[0,0]);
+  await inputs.first().fill('90');
+  assert.deepEqual(await stripes(),[2,0]);
+  await inputs.nth(2).fill('120');
+  assert.equal(await find('.length i').count(),1);
+  await inputs.nth(2).fill('130');
+  assert.equal(await find('.length i').count(),2);
+  await inputs.nth(2).fill('');
+  assert.equal(await find('.length').count(),0);
+  await inputs.nth(2).fill('110');
+  await inputs.nth(1).fill('100');
   await inputs.first().fill('105');
   assert.match(await find('#queue').innerText(),/Width .*Still over.*Height .*New conflict/);
   await inputs.first().fill('90');
@@ -56,7 +96,6 @@ async function run(browser) {
   assert(!await confirmed.isChecked());
   await set('carrier','Qantas');
   await set('after','Dash 8');
-  await set('scope','domestic');
   await confirmed.tap();
   await tap('#edit .primary');
   assert.match(await note(),/Cleared/);
@@ -68,9 +107,8 @@ async function run(browser) {
   assert.match(await note(),/Change unknown/);
   assert.match(await find('#result').ariaSnapshot(),/After Dash 8/);
   await edit();
-  await route.fill('SYD to LAX');
+  await place('to','US','Los Angeles');
   assert(!await confirmed.isChecked());
-  await set('scope','international');
   assert(await confirmed.isDisabled());
   await tap('#edit .primary');
   assert.match(await note(),/Confirmation needed/);
@@ -93,12 +131,14 @@ async function run(browser) {
   ]) {
     await page.reload();
     for (const [i,after] of aircraft.entries()) {
-      await tap(i ? '#add' : '#mode');
+      await tap(i ? '#add' : '#first');
+      if(!i) await place('from','AU','Perth');
+      else assert.equal(await find('[name=fromCity]').inputValue(),i===1?'Melbourne':'Sydney');
+      await place('to','AU',['Melbourne','Sydney','Brisbane'][i],['MEL','SYD',null][i]);
       await route.fill(card+(i+1));
       await set('carrier','Qantas');
       await set('before',base);
       await set('after',after);
-      await set('scope','domestic');
       if (after) await confirmed.tap();
       await tap('#edit .primary');
       if (!i) for (const [j,value] of size.entries()) await inputs.nth(j).fill(String(value));
@@ -137,9 +177,24 @@ async function run(browser) {
     assert.match(await find('#queue button').first().innerText(),/Find current aircraft/);
     await find('#queue button').last().tap();
     assert(await find('#editor').isVisible());
+    assert.equal(await find('[name=toCountry]').inputValue(),'AU');
     await escape();
     console.log('Simulated task',card,'passed');
   }
+  await page.reload();
+  await tap('[data-open=files]');
+  await find('#upload').setInputFiles({
+    name:'legacy.json',mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify({format:'second-gate',size:['70','100','110'],flights:[
+      {route:'SYD → CBR',carrier:'Qantas',before:'Dash 8',after:'B737'}
+    ]}))
+  });
+  await tap('#restore');
+  await edit();
+  assert.equal(await find('[name=fromCity]').inputValue(),'Sydney');
+  assert.equal(await find('[name=toCity]').inputValue(),'Canberra');
+  assert(!await confirmed.isChecked());
+  await escape();
   await page.reload();
   for (const width of [320,360,390,768,920,921,1280]) {
     await page.setViewportSize({width,height:740});

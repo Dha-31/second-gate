@@ -4,15 +4,17 @@ A power wheelchair traveller with a confirmed itinerary can receive a new aircra
 
 ## Try it
 
-Open **index.html** in a modern browser with JavaScript enabled. Keep gate.css, limits.js and trip.js alongside it. No installation, network, credentials or server are required for the comparison. External references require internet access.
+Open **index.html** in a modern browser with JavaScript enabled. Keep gate.css, airports.js, route.js, limits.js and trip.js alongside it. No installation, network, credentials or server are required for the comparison. External references require internet access.
 
-1. The simulated Melbourne–Sydney–Canberra itinerary uses a 70 × 100 × 110 cm chair in transport position. These flights and the notice are illustrative. The first leg stays on an A330.
+1. The page starts empty. Choose **Try an example** for a simulated Melbourne–Sydney–Canberra itinerary with a 70 × 100 × 110 cm chair in transport position. The first leg stays on an A330.
 2. On the second leg the Dash 8 limits are 85 × 130 × 115 cm. The B737 limits are 100 × 84 × 125 cm. Subtract width, height and length respectively. Margins change from +15, +30, +5 to +30, −16, +15 cm. Reconfirm the second leg.
 3. Select **Prepare message** to review the operator question. Copying never sends it. If the browser blocks clipboard access, use the system Copy command on the selected text.
-4. Choose **Start my trip**, enter the operating carrier and aircraft, then enter your chair dimensions. Select Within Australia only for domestic flights. Confirm that the table applies to both aircraft before comparing. Changes to the route, operator or aircraft reset this check. The tool relies on your declaration and does not infer country from flight codes. Add each connection separately. Use the same aircraft twice for unchanged flights. Reloading clears entries. Avoid entering booking references or personal information.
+4. Choose **Back to my trip** to restore your own entries. Enter the three measurements and choose **Add flight**. Select departure and arrival countries and cities separately. Choose the airport matching your ticket if there are several. One listed airport is selected automatically. Only two Australian endpoints enable a domestic comparison. Confirm the applicable rules with the actual operator. Each new leg starts at the last arrival, which you can change. Use **Use the same aircraft** for an unchanged flight. Reloading clears entries. Avoid entering booking references or personal information.
 
 5. Choose **New aircraft notice** to compare the next replacement against the most recent aircraft. Review the operator again. Saving replaces the previous comparison. Copy any draft you want to keep first.
-6. Use **Save or open a trip** to keep the route, aircraft, operator and chair measurements for a later notice. Files are unencrypted and stay wherever you save them. Use a private device. Opening a file resets the scope and all rule confirmations. Choose Edit to check each leg again. Files are optional and never uploaded by the site.
+6. Use **Save or open a trip** to keep the route, aircraft, operator and chair measurements for a later notice. Files are unencrypted and stay wherever you save them. Use a private device. **Open saved trip** restores your data without any rule confirmations. Choose Edit to recheck each leg. Older files with free-text routes may require you to choose the cities again. Files are optional and never uploaded by the site.
+
+The offline directory uses [OurAirports](https://ourairports.com/data/) public-domain airport data retrieved on 13 December 2026. It includes 4,008 small, medium and large airports with scheduled service and three-letter IATA codes across 233 countries and territories. Cities use simplified municipality names and some metro groupings. Neither coverage nor route availability is guaranteed. An international selection does not add airline policy coverage.
 
 ## Limits and evidence
 

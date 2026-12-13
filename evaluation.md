@@ -9,7 +9,7 @@ Invite adult powered wheelchair travellers or people who help organise their fli
 Prepare the same device, calculator, note space and preferred access tools for both rounds. Provide the task card in an accessible format. Keep the answer key hidden. Check the six relevant values for the wide-bodied aircraft and B737 against the linked table before testing. Pause if the source changes.
 
 - **Manual** — Open [Qantas, September 2026, §7.7(a), Table 1, p. 43](https://www.qantas.com/adobe/assets/urn%3Aaaid%3Aaem%3A2ea300c7-e414-4208-b7ee-f7dfb4aa29a8/original/as/qantas-disability-access-facilitation-plan.pdf#page=43) directly at the table. Offer an equivalent accessible transcription if necessary.
-- **Site** — Open [SECOND GATE](index.html), choose **Start my trip** and leave the first flight form empty. Do this before showing the screen so the sample cannot supply an answer. The participant enters all three flights and the chair measurements. Allow source links and the message preview.
+- **Site** — Open [SECOND GATE](index.html) with the blank start screen. Do not use the example. The participant enters all three flights and the chair measurements. Allow source links and the message preview.
 
 Assign consecutive volunteers to the following four sequences in rotation. Each person completes two rounds. This balances method order, card order and the pairing of methods with cards over a full block.
 
@@ -23,6 +23,8 @@ Assign consecutive volunteers to the following four sequences in rotation. Each 
 Read the common prompt before each round. Start timing when you reveal the card. Stop at the final answer or when the participant stops. Record elapsed seconds including entry, reading and calculation. Allow breaks off the clock. Record interruptions, help and incomplete attempts. Give no hints or correctness feedback between rounds. Clear notes and reset the workspace before the second round.
 
 ## Common prompt
+
+> Use Perth → Melbourne → Sydney → Brisbane in Australia for both cards. Use Melbourne Airport and Sydney Kingsford Smith International Airport. Put the card identifiers in the optional flight number field.
 
 > You received a simulated update to an Australian domestic trip. Qantas operates all three flights. Assume the Qantas table applies to each named aircraft before and after the update. Use the chair's permitted transport measurements in centimetres. Margin means the published limit minus the chair measurement.
 >

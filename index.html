@@ -5,24 +5,33 @@
 <title>Second Gate • Aircraft change check</title>
 <link rel="stylesheet" href="gate.css">
 <script defer src="limits.js"></script>
+<script defer src="airports.js"></script>
+<script defer src="route.js"></script>
 <script defer src="trip.js"></script>
 <header><nav><strong><svg width="50" height="22" viewBox="0 0 50 22" aria-hidden="true"><path fill="#1549ed" d="M0 2h16l7 7H7zm50 0H34l-7 7h16zM9 11h12l3 4-4 4h-3zm32 0H29l-3 4 4 4h3z"/><path fill="#009dec" d="M0 2h16l7 7H7z"/></svg>SECOND GATE</strong>
 <button data-open="help">How it works</button><button data-open="sources">Sources</button></nav></header>
 <main>
 <div class="intro"><div><h1>Aircraft change check</h1>Find which flight needs a new wheelchair transport check. Qantas domestic flights in Australia.</div>
-<button id="mode" class="outline">Start my trip →</button></div>
+<div class="tools"><button id="clear" hidden>Clear trip</button><button id="mode" class="outline">Try an example</button></div></div>
 <a id="overview" href="#result"></a>
 <div class="layout">
 <aside>
 <section><h2>Your wheelchair</h2>
 <p>Use outer dimensions in the transport position allowed by your chair’s manufacturer.</p>
 <div class="fields" id="dims"></div><small id="error" role="status"></small></section>
-<section><h2>Your flights</h2><p id="context"></p><div id="list"></div>
+<section id="flights"><h2>Your flights</h2><p id="context"></p><div id="list"></div>
 <button id="add">＋ Add flight</button>
 <a href="#result">View selected result ↓</a></section>
 <section id="priority"><h2>What to check first</h2><div id="queue"></div></section>
-<button data-open="files" class="outline">Save or open a trip</button>
+<button data-open="files" class="outline">Open saved trip</button>
 </aside>
+<section id="welcome">
+<div class="path" aria-hidden="true"><span></span><svg viewBox="0 0 48 48" width="52" height="52"><path d="M6 17l6 1 6 6 13-7-20-9 6-3 24 8q8-2 6 3-2 3-6 5L18 35l-7 2-8-16z" fill="currentColor"/></svg><span></span></div>
+<h2>Add your first flight</h2>
+<p>Choose your departure and arrival cities, then check the aircraft on your ticket and change notice.</p>
+<button id="first" class="primary">＋ Add flight</button>
+<p class="fine">Not sure which aircraft? Choose Unknown and prepare a question for the airline.</p>
+</section>
 <section id="result" tabindex="-1" aria-labelledby="flightTitle" aria-describedby="notice">
 <button id="nextFlight" class="skip">Add another flight</button>
 <div class="actions"><h2 id="flightTitle"></h2><button id="update">New aircraft notice</button></div>
@@ -46,26 +55,29 @@
 <div id="fileStatus" role="status"></div>
 <div class="actions"><button data-close>Cancel</button><button id="restore" class="outline" disabled>Open trip</button></div>
 </dialog>
-<dialog id="editor" aria-labelledby="editTitle"><form id="edit">
-<h2 id="editTitle">Flight details</h2>
-<label>Flight or route<input required name="route" maxlength="54" placeholder="e.g. SYD → CBR" pattern=".*\S.*"></label>
+<dialog id="editor" aria-labelledby="editTitle"><form id="edit" autocomplete="off">
+<div class="actions"><h2 id="editTitle">Flight details</h2><button type="button" aria-label="Close without saving" data-close>✕</button></div>
+<div id="places"></div>
+<p class="fine" id="scope" role="status"></p>
+<label>Flight number (optional)<input name="number" maxlength="16" placeholder="As shown on your ticket"></label>
 <label>Current operating carrier<select name="carrier"><option value="">Unknown</option><option>Qantas</option><option>QantasLink</option><option>Other</option></select></label>
 <label id="other">Operator name<input name="operator" maxlength="50"></label>
 <p>Check “operated by”. A QF number alone is insufficient. QantasLink arrangements may differ.</p>
 <div class="fields"><label>Original aircraft<select name="before"></select></label><label>Current aircraft<select name="after"></select></label></div>
-<label>Flight scope<select name="scope"><option value="">Not confirmed</option><option value="domestic">Within Australia</option><option value="international">International</option></select></label>
-<label class="tick"><input type="checkbox" name="confirmed">I’ve verified that the Qantas table applies to both aircraft, or only the current one if the original is unknown.</label>
+<button id="same" type="button" hidden>Use the same aircraft</button>
+<label class="tick"><input type="checkbox" name="confirmed"><span id="confirmationLabel">I’ve confirmed the Qantas limits apply to this flight.</span></label>
 <small id="scopeHint" role="status"></small>
 <button class="primary">Save flight</button>
 <div class="actions"><button type="button" data-close>Cancel</button><button type="button" id="remove">Remove flight</button></div>
 </form></dialog>
 <dialog id="help" aria-label="How it works"><h2>How it works</h2>
 <p>When you receive a second change, choose New aircraft notice on that flight. The last aircraft becomes the starting point. Check the operator and scope again before saving.</p>
-<p>Choose Start my trip for a blank itinerary. Enter the width, height and length of your power chair in centimetres. Use only a manufacturer-permitted configuration.</p>
+<p>Enter your power chair dimensions in centimetres, then choose Add flight. Select each country and city. When several airports serve a city, match the full name on the ticket. Use only a manufacturer-permitted chair configuration.</p>
 <p>Add each flight separately. Enter both aircraft from your booking and change notice. If unchanged, repeat the aircraft. Use Unknown for missing details.</p>
-<p>Choose a flight to inspect its margins. Both drawings use the same scale for width and height. The chair is schematic. Length is checked in the table.</p>
+<p>The front views share a scale for width and height. The bars below compare length on their own shared scale. A vertical mark shows the limit. Stripes indicate excess. The table gives exact margins.</p>
 <p>Contact the operator about new conflicts, missing limits or changes to previous arrangements. You can copy a draft. Nothing is sent automatically.</p><button data-close>Close</button></dialog>
 <dialog id="sources" aria-label="Sources"><h2>Sources &amp; scope</h2>
+<p>Airport names come from <a href="https://ourairports.com/data/" target="_blank" rel="noreferrer">OurAirports</a>. The offline directory groups some airports by the city served. Check your ticket for the exact airport. Listings do not establish routes or airline service.</p>
 <h3>Why recheck a booking?</h3>
 <p>In <a href="https://www.abc.net.au/news/2019-03-05/qantas-made-this-disability-advocate-leave-her-wheelchair-behind/10867704" target="_blank" rel="noreferrer">2019, ABC reported</a> that a traveller arrived without her wheelchair and could not use the loan chair independently. Qantas cited a booking error. A <a href="https://www.infrastructure.gov.au/sites/default/files/documents/adscp-supported-travel-experiences-and-accessibleoz.pdf#page=12" target="_blank" rel="noreferrer">2026 industry account</a> describes a height mismatch discovered after booking. Neither establishes an aircraft swap. The example here simulates how a different aircraft could introduce a mismatch.</p>
 <p><a href="https://www.infrastructure.gov.au/sites/default/files/documents/adscp-qantas-group.pdf#page=62" target="_blank" rel="noreferrer">Qantas Group (§2.6.c)</a> explains that an aircraft substitution can invalidate earlier equipment approval. Ask the operator to recheck batteries and securement even if the measurements are within limits.</p>

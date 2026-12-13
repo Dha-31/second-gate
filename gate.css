@@ -67,6 +67,49 @@ footer{text-align:center;padding:26px 0;color:#475974}
 dialog{width:min(510px,95%);color:inherit;max-height:94dvh}
 dialog::backdrop{background:#09183780}
 dialog h2{margin-bottom:18px}
+#editor{width:min(750px,96%);scroll-padding:18px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+#welcome{text-align:center;padding:36px 22px}
+#welcome p{max-width:445px;margin:14px auto}
+#first{max-width:260px}
+.path{color:var(--blue);display:flex;align-items:center;justify-content:center;gap:14px;margin:0 auto 16px}
+.path span{width:20%;border-top:2px dashed #acc2ee;position:relative}
+.path span:before{content:"";position:absolute;top:-6px;left:0;width:7px;height:7px;border:2px solid var(--blue);background:white;border-radius:50%}
+.path span:last-child:before{left:auto;right:0}
+#edit>.actions:first-child{margin:0 0 8px}
+#edit h2{margin:0}
+#edit #same{padding:4px 0}
+#editor .fields{align-items:end}
+#editor .fields select{padding-inline:4px}
+@media(max-width:600px){
+  #welcome{padding:16px}
+  #welcome .path{display:none}
+  #welcome p{margin:8px auto}
+  .intro{margin:14px 0;gap:10px}
+  .layout:has(#welcome:not([hidden])) aside{display:contents}
+  .layout:has(#welcome:not([hidden])) [data-open=files]{grid-row:3}
+}
+#error:empty{display:none}
+#places input{accent-color:var(--blue)}
+#places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#places fieldset{margin:0;min-width:0;border:1px solid var(--edge);border-radius:12px;padding:10px 14px;background:#f4f8ff}
+#places legend{font-weight:700;color:var(--blue);font-size:18px;padding:0 6px}
+#places label{margin:2px 0 10px}
+#places .airport{font-weight:500;display:flex;align-items:center;gap:8px;font-size:14px;padding:7px;min-height:44px;border-radius:7px;margin:3px 0;cursor:pointer}
+#places .airport:has(:checked){background:#dfeaff;color:#062f97}
+.airport input{width:18px;height:18px;min-height:0;margin:0;flex:none;accent-color:var(--blue)}
+#places .single{font-size:14px;color:#164285;margin:6px 0}
+#places select{font-weight:500;min-width:0}
+#scope{font-weight:600;color:#274978}
+#edit>label,#edit>p{margin:8px 0}
+@media(max-width:620px){
+#places{grid-template-columns:100%}
+#places fieldset{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:8px}
+#places .choices{grid-column:1/-1}
+#places label{min-width:0;margin:0}
+#places select{padding:9px 4px}
+}
+@media(max-width:370px){#places fieldset{grid-template-columns:100%}}
 .tick input{width:22px;height:22px;min-height:22px;flex:none;accent-color:var(--blue)}
 textarea{resize:vertical;margin-bottom:15px}
 .actions{margin-top:10px}
@@ -110,6 +153,14 @@ table th:nth-child(2){width:16%}
 .new,.persistent{color:#a5280b;background:#fff3e7;font-weight:650}
 .resolved{color:#00654e;background:#e5f8f2;font-weight:650}
 figure svg{max-height:220px}
+.length{width:76%;margin:12px auto 7px;height:9px;background:#e2eafa;position:relative;display:flex}
+.length span{background:#245ad4}
+.length b{position:absolute;height:17px;top:-4px;border-left:2px solid #102759}
+.length i{background:repeating-linear-gradient(120deg,#ffe4d8 0 3px,#b13113 3px 5px)}
+@media(prefers-reduced-motion:no-preference){
+.excess,.length i{animation:mark .22s ease-out}
+@keyframes mark{from{opacity:.25}to{opacity:1}}
+}
 #numbers th:first-child{width:16%}
 #numbers th:nth-child(2){width:12%}
 #numbers th:last-child{width:22%}
