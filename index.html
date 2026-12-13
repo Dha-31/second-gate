@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en-AU">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Gate • Aircraft change check</title>
+<link rel="stylesheet" href="gate.css">
+<script defer src="limits.js"></script>
+<script defer src="trip.js"></script>
+<header><nav><strong><svg width="50" height="22" viewBox="0 0 50 22" aria-hidden="true"><path fill="#1549ed" d="M0 2h16l7 7H7zm50 0H34l-7 7h16zM9 11h12l3 4-4 4h-3zm32 0H29l-3 4 4 4h3z"/><path fill="#009dec" d="M0 2h16l7 7H7z"/></svg>SECOND GATE</strong>
+<button data-open="help">How it works</button><button data-open="sources">Sources</button></nav></header>
+<main>
+<div class="intro"><div><h1>Aircraft change check</h1>Compare power wheelchair limits after a flight update in Australia.</div>
+<button id="mode" class="outline">Start my trip →</button></div>
+<a id="overview" href="#result"></a>
+<div class="layout">
+<aside>
+<section><h2>Your wheelchair</h2>
+<p>Use outer dimensions in the transport position allowed by your chair’s manufacturer.</p>
+<div class="fields" id="dims"></div><small id="error" role="status"></small></section>
+<section><h2>Your flights</h2><p id="context"></p><div id="list"></div>
+<button id="add">＋ Add flight</button>
+<a href="#result">View selected result ↓</a></section>
+</aside>
+<section id="result" tabindex="-1">
+<div id="notice" role="status"></div>
+<div id="diagram" aria-hidden="true"></div>
+<div id="numbers"></div>
+<p class="fine">Margin = limit minus chair, in cm. Negative means over. A dash means unconfirmed.</p>
+<button class="primary" id="prepare">Prepare message ↗</button>
+<p class="fine">Dimensions only. Confirm carriage, weight, batteries and handling with the operator. <button data-open="sources">Qantas §7.7</button></p>
+</section></div>
+<footer>Independent tool · No booking access · Entries stay on this page and clear on reload</footer>
+</main>
+<dialog id="editor" aria-labelledby="editTitle"><form id="edit">
+<h2 id="editTitle">Flight details</h2>
+<label>Flight or route<input required name="route" maxlength="54" placeholder="e.g. SYD → CBR" pattern=".*\S.*"></label>
+<label>Operating carrier<select name="carrier"><option value="">Unknown</option><option>Qantas</option><option>QantasLink</option><option>Other</option></select></label>
+<label id="other">Operator name<input name="operator" maxlength="50"></label>
+<p>Check “operated by” on your booking. A QF flight number alone is insufficient.</p>
+<div class="fields"><label>Original aircraft<select name="before"></select></label><label>Current aircraft<select name="after"></select></label></div>
+<label class="tick"><input type="checkbox" name="confirmed">Qantas domestic limits apply to this flight. Leave unchecked if unsure.</label>
+<button class="primary">Save flight</button>
+<div class="actions"><button type="button" data-close>Cancel</button><button type="button" id="remove">Remove flight</button></div>
+</form></dialog>
+<dialog id="help" aria-label="How it works"><h2>How it works</h2>
+<p>Choose Start my trip for a blank itinerary. Enter the width, height and length of your power chair in centimetres. Use only a manufacturer-permitted configuration.</p>
+<p>Add each flight separately. Enter both aircraft from your booking and change notice. If unchanged, repeat the aircraft. Use Unknown for missing details.</p>
+<p>Choose a flight to inspect its margins. Both drawings use the same scale for width and height. The chair is schematic. Length is checked in the table.</p>
+<p>Contact the operator about new conflicts, missing limits or changes to previous arrangements. You can copy a draft. Nothing is sent automatically.</p><button data-close>Close</button></dialog>
+<dialog id="sources" aria-label="Sources"><h2>Sources &amp; scope</h2>
+<p>Qantas Disability Access Facilitation Plan, September 2026, <a href="https://www.qantas.com/adobe/assets/urn%3Aaaid%3Aaem%3A2ea300c7-e414-4208-b7ee-f7dfb4aa29a8/original/as/qantas-disability-access-facilitation-plan.pdf#page=43" target="_blank" rel="noreferrer">§7.7, table 1 (PDF)</a>. Cross-checked against the <a href="https://www.qantas.com/en-au/travel-information/specific-needs-assistance/mobility" target="_blank" rel="noreferrer">mobility guidance</a> on 13 December 2026. Check for updates before travel.</p>
+<p>Australian domestic power chair comparisons only. Both aircraft use the same published table. We cover Dash 8, B737, A220, A330, A380 and B787. E190 figures differ between sources. Other aircraft and carriers need direct confirmation.</p>
+<p>QantasLink arrangements may differ. Confirm which limits apply, especially if the operator changed. Published maxima cannot predict actual loading or approval.</p>
+<button data-close>Close</button></dialog>
+<dialog id="message" aria-labelledby="msgTitle"><h2 id="msgTitle">Message to the operator</h2><p id="draftInfo"></p>
+<textarea readonly aria-label="Message draft" rows="12"></textarea>
+<button class="primary" id="copy">Copy message</button><div role="status" id="copied"></div>
+<div class="actions"><button data-close>Close</button><a id="contact" href="https://www.qantas.com/en-au/travel-information/specific-needs-assistance/contact-us" target="_blank" rel="noreferrer">Qantas assistance ↗</a></div></dialog>
+</html>

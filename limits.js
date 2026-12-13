@@ -25,7 +25,7 @@
   }
 
   function compare(size, carrier, model) {
-    const limits = carrier === 'Qantas' && Object.hasOwn(models, model)
+    const limits = ['Qantas','QantasLink'].includes(carrier) && Object.hasOwn(models, model)
       ? [...models[model]] : [null, null, null];
     const margins = limits.map((limit, i) => {
       if (limit === null || size[i] === null) return null;
@@ -40,8 +40,8 @@
   function check(dims, leg) {
     const size = measurements(dims);
     return {
-      old: compare(size, leg.carrier, leg.before),
-      current: compare(size, leg.carrier, leg.after)
+      old: compare(size, leg.confirmed === false ? null : leg.carrier, leg.before),
+      current: compare(size, leg.confirmed === false ? null : leg.carrier, leg.after)
     };
   }
 
@@ -75,5 +75,5 @@
     return lines.join('\n');
   }
 
-  globalThis.Gate = Object.freeze({ models, check, message });
+  globalThis.Gate = Object.freeze({ models, check, message, measurements });
 })();
