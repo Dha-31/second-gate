@@ -12,6 +12,7 @@ Open **index.html** in a modern browser with JavaScript enabled. Keep gate.css, 
 4. Choose **Start my trip**, enter the operating carrier and aircraft, then enter your chair dimensions. Select Within Australia only for domestic flights. Confirm that the table applies to both aircraft before comparing. Changes to the route, operator or aircraft reset this check. The tool relies on your declaration and does not infer country from flight codes. Add each connection separately. Use the same aircraft twice for unchanged flights. Reloading clears entries. Avoid entering booking references or personal information.
 
 5. Choose **New aircraft notice** to compare the next replacement against the most recent aircraft. Review the operator again. Saving replaces the previous comparison. Copy any draft you want to keep first.
+6. Use **Save or open a trip** to keep the route, aircraft, operator and chair measurements for a later notice. Files are unencrypted and stay wherever you save them. Use a private device. Opening a file resets the scope and all rule confirmations. Choose Edit to check each leg again. Files are optional and never uploaded by the site.
 
 ## Limits and evidence
 
@@ -37,6 +38,8 @@ Headless Edge with Playwright on Windows passed the following checks from the lo
 - No horizontal page overflow at 320, 360, 390, 768, 920, 921 and 1280 CSS pixels.
 - Cancel starting a new trip and verify the selected flight remains. Change a domestic flight to international and verify that the draft cites no table limits. Apply a further notice and check the previous aircraft becomes the new baseline. Check the browser accessibility tree for both aircraft names.
 - A simulated clipboard captured the exact draft. Simulated denial triggered manual selection.
+
+For optional end-to-end checks, run `node browser-check.cjs` with Microsoft Edge installed and playwright-core available to Node. This exercises both fictional three-leg tasks from the evaluation protocol with emulated touch, including file round trips and invalid input. The browser uses a simulated clipboard.
 
 No physical mobile device, screen reader or traveller usability study was involved. Actual clipboard permissions vary by browser.
 

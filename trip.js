@@ -37,6 +37,8 @@ function inspect(values,leg){
 function render(){
   const values = dims(), size = Gate.measurements(values);
   const errors = axes.filter((_,i)=>size[i]===null);
+  $('#download').disabled=demo||errors.length>0;
+  $('#saveHint').textContent=demo?'Start your own trip to save it.':errors.length?'Complete all three measurements to save.':'';
   $('#error').textContent = errors.length ? 'Enter a positive number for '+errors.join(', ')+'.' : '';
   inputs.forEach((el,i)=>el.setAttribute('aria-invalid',size[i]===null && !!el.value));
   $('#context').textContent = demo ? 'Simulated notice · Select a flight to compare.' : 'Select a flight to compare its limits.';
@@ -234,5 +236,71 @@ $('#copy').onclick=async()=>{
     $('textarea').select();
     $('#copied').textContent='Text selected. Use your device’s Copy command.';
   }
+};
+// Rebuild only known fields. A saved file is never proof of applicable rules.
+function readTrip(data){
+  if(data.format!=='second-gate' || !Array.isArray(data.size) || data.size.length!==3 ||
+    !data.size.every(v=>typeof v==='string' && v.length<=9) ||
+    Gate.measurements(data.size).includes(null) ||
+    !Array.isArray(data.flights) || !data.flights.length) throw Error();
+  const knownModel=name=>name==='' || Object.hasOwn(Gate.models,name) && typeof name==='string';
+  const flights=data.flights.map(({route,carrier,before,after,operator=''})=>{
+    if(typeof route!=='string'||!route.trim()||route.length>54||
+      typeof operator!=='string'||operator.length>50||
+      !['','Qantas','QantasLink','Other'].includes(carrier)||
+      !knownModel(before)||!knownModel(after)) throw Error();
+    return {route,carrier,before,after,operator,domestic:false,scope:'',confirmed:false};
+  });
+  return {flights,size:data.size};
+}
+$('#download').onclick=()=>{
+  const flights=legs.map(({route,carrier,before,after,operator})=>({route,carrier,before,after,operator}));
+  const json=JSON.stringify({format:'second-gate',size:dims(),flights});
+  const file=new Blob([json],{type:'application/json'});
+  if(file.size>1048576){
+    $('#fileStatus').textContent='This trip exceeds the 1 MB file limit.';
+    return;
+  }
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(file);
+  link.download='second-gate-trip.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+let pendingTrip;
+function resetFile(){
+  pendingTrip=null;
+  $('#restore').disabled=true;
+  $('#fileStatus').textContent='';
+}
+$('#files').onclose=()=>{
+  $('#upload').value='';
+  resetFile();
+};
+$('#upload').onchange=async event=>{
+  resetFile();
+  const field=event.target, file=field.files[0];
+  if(!file) return;
+  try{
+    if(file.size>1048576) throw Error();
+    const text=await file.text();
+    if(field.files[0]!==file) return;
+    pendingTrip=readTrip(JSON.parse(text));
+    $('#fileStatus').textContent='Flights: '+pendingTrip.flights.length+' · '+pendingTrip.size.join(' × ')+' cm';
+    $('#restore').disabled=false;
+  }catch{
+    $('#fileStatus').textContent='Cannot open this file. Choose a valid Second Gate trip under 1 MB.';
+  }
+};
+$('#restore').onclick=()=>{
+  if(!pendingTrip) return;
+  legs=pendingTrip.flights;
+  inputs.forEach((input,i)=>input.value=pendingTrip.size[i]);
+  demo=false;
+  selected=0;
+  $('#mode').textContent='Reload example';
+  $('#files').close();
+  render();
+  $('.active button:last-child').focus();
 };
 render();

@@ -21,6 +21,7 @@
 <button id="add">＋ Add flight</button>
 <a href="#result">View selected result ↓</a></section>
 <section id="priority"><h2>What to check first</h2><div id="queue"></div></section>
+<button data-open="files" class="outline">Save or open a trip</button>
 </aside>
 <section id="result" tabindex="-1" aria-labelledby="flightTitle" aria-describedby="notice">
 <div class="actions"><h2 id="flightTitle"></h2><button id="update">New aircraft notice</button></div>
@@ -32,8 +33,18 @@
 <button class="primary" id="prepare">Prepare message ↗</button>
 <p class="fine">Dimensions only. Confirm carriage, weight, batteries and handling with the operator. <button data-open="sources">Qantas §7.7</button></p>
 </section></div>
-<footer>Independent tool · No booking access · Entries stay on this page and clear on reload</footer>
+<footer>Independent tool · No booking access · No automatic saving or uploads</footer>
 </main>
+<dialog id="files" aria-label="Trip files">
+<h2>Return to a booking</h2>
+<p>Before leaving, save your flight details and chair measurements on a private device. The file is unencrypted. Omit names and booking references.</p>
+<button id="download" class="primary">Save trip file</button>
+<small id="saveHint"></small>
+<label>Open a saved Second Gate file<input id="upload" type="file" accept=".json,application/json"></label>
+<p>Opening a file replaces the current trip. Check the measurements and confirm each flight’s rules again. Use New aircraft notice for another change.</p>
+<div id="fileStatus" role="status"></div>
+<div class="actions"><button data-close>Cancel</button><button id="restore" class="outline" disabled>Open trip</button></div>
+</dialog>
 <dialog id="editor" aria-labelledby="editTitle"><form id="edit">
 <h2 id="editTitle">Flight details</h2>
 <label>Flight or route<input required name="route" maxlength="54" placeholder="e.g. SYD → CBR" pattern=".*\S.*"></label>
