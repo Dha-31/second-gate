@@ -24,8 +24,8 @@
     });
   }
 
-  function compare(size, carrier, model) {
-    const limits = ['Qantas','QantasLink'].includes(carrier) && Object.hasOwn(models, model)
+  function compare(size, model) {
+    const limits = Object.hasOwn(models, model)
       ? [...models[model]] : [null, null, null];
     const margins = limits.map((limit, i) => {
       if (limit === null || size[i] === null) return null;
@@ -39,41 +39,87 @@
 
   function check(dims, leg) {
     const size = measurements(dims);
+    const applicable = leg.confirmed === true && leg.domestic === true &&
+      ['Qantas', 'QantasLink'].includes(leg.carrier);
     return {
-      old: compare(size, leg.confirmed === true ? leg.carrier : null, leg.before),
-      current: compare(size, leg.confirmed === true ? leg.carrier : null, leg.after)
+      old: compare(size, applicable ? leg.before : null),
+      current: compare(size, applicable ? leg.after : null)
     };
+  }
+
+  function classify({ old, current }) {
+    return current.margins.map((now, i) => {
+      const prior = old.margins[i];
+      if (prior === null || now === null) return 'unknown';
+      if (now < 0) return prior < 0 ? 'persistent' : 'new';
+      if (prior < 0) return 'resolved';
+      return now === prior ? 'unchanged' : 'within';
+    });
+  }
+
+  function changes(dims, leg) {
+    return classify(check(dims, leg));
+  }
+
+  function alternatives(dims, leg) {
+    const { current } = check(dims, leg);
+    if (current.status !== 'over' || current.margins.includes(null)) return [];
+    const size = measurements(dims);
+    return Object.keys(models).filter(model => compare(size, model).status === 'within');
+  }
+
+  const descriptions = {
+    new: 'new conflict',
+    persistent: 'existing conflict remains',
+    resolved: 'previous conflict cleared',
+    unchanged: 'unchanged',
+    within: 'within both limits',
+    unknown: 'change unknown'
+  };
+
+  function marginText(value) {
+    if (value === null) return 'unknown';
+    return (value > 0 ? '+' : '') + value + ' cm';
   }
 
   function message(dims, leg) {
     const clean = value => String(value ?? '').trim().replace(/\s+/g, ' ') || 'unconfirmed';
     const size = measurements(dims);
-    const { current } = check(dims, leg);
+    const result = check(dims, leg);
+    const { old, current } = result;
     const lines = [
       'Hello, could you please reconfirm the transport arrangements for my powered wheelchair?',
       '',
       'Flight or route: ' + clean(leg.route),
-      'Operating carrier: ' + clean(leg.carrier),
+      'Current operating carrier: ' + clean(leg.carrier),
       'Original aircraft: ' + clean(leg.before),
       'Current aircraft: ' + clean(leg.after),
       'Wheelchair in transport configuration: ' + axes.map((axis, i) =>
         axis + ' ' + (size[i] === null ? 'unconfirmed' : size[i] + ' cm')).join(', ') + '.',
       ''
     ];
-    if (current.limits[0] === null) {
-      lines.push('Please confirm the aircraft and the applicable mobility aid limits.');
+    if (old.limits[0] === null && current.limits[0] === null) {
+      lines.push('I could not verify a change in limits. Please confirm the aircraft and the applicable mobility aid limits.');
     } else {
-      lines.push('The Qantas Disability Access Facilitation Plan (September 2026, section 7.7, Table 1) lists ' +
-        current.limits.join(' × ') + ' cm (width × height × length) for the ' + clean(leg.after) + '.');
-      current.margins.forEach((margin, i) => {
-        if (margin !== null && margin < 0) {
-          lines.push('My wheelchair exceeds the listed ' + axes[i] + ' limit by ' + (-margin) + ' cm.');
-        }
+      lines.push('Qantas Disability Access Facilitation Plan (September 2026, section 7.7, Table 1), width × height × length:');
+      const limitText = entry => entry.limits[0] === null ? 'unknown' : entry.limits.join(' × ') + ' cm';
+      lines.push('Original limits: ' + limitText(old) + '. Current limits: ' + limitText(current) + '.');
+      if (old.limits[0] === null || current.limits[0] === null) {
+        lines.push('I cannot compare both aircraft. Please confirm the missing limits.');
+      }
+      lines.push('', 'Margins (limit minus chair size), original to current:');
+      classify(result).forEach((change, i) => {
+        const now = current.margins[i];
+        const axis = axes[i];
+        const label = axis[0].toUpperCase() + axis.slice(1);
+        const conflict = now !== null && now < 0 ? ' My chair exceeds the current ' + axis + ' limit by ' + (-now) + ' cm.' : '';
+        lines.push(label + ': ' + marginText(old.margins[i]) + ' to ' + marginText(now) +
+          ' (' + descriptions[change] + ').' + conflict);
       });
     }
     lines.push('', 'Can you confirm whether my chair can travel on this flight, including any weight, battery and handling requirements? If it cannot, what alternatives are available? Thank you.');
     return lines.join('\n');
   }
 
-  globalThis.Gate = Object.freeze({ models, check, message, measurements });
+  globalThis.Gate = Object.freeze({ models, check, changes, alternatives, message, measurements });
 })();
