@@ -41,8 +41,10 @@ Headless Edge with Playwright on Windows passed the following checks from the lo
 
 For optional end-to-end checks, run `node browser-check.cjs` with Microsoft Edge installed and playwright-core available to Node. This exercises both fictional three-leg tasks from the evaluation protocol with emulated touch, including file round trips and invalid input. The browser uses a simulated clipboard.
 
-No physical mobile device, screen reader or traveller usability study was involved. Actual clipboard permissions vary by browser.
+Three independent AI walkthroughs used the site with emulated touch, keyboard navigation and a helper scenario. The walkthroughs led to separate prompts for missing data and saved rules, a keyboard shortcut to add another flight from the results, and an option to draft a message on behalf of a traveller. These were software checks. No physical mobile device, screen reader or traveller usability study was involved. Actual clipboard permissions vary by browser.
 
 ## AI use
 
 OpenAI Codex and its parallel agents performed the main development, research, source checks, interface design, SVG drawing, logic, automated tests, documentation and demo scripting. OpenAI Image Generation supplied a concept reference. The displayed figures are rendered from calculated values. The project uses new code and no bundled third-party libraries.
+
+Codex also assembled the demonstration from real browser captures using Playwright and FFmpeg. Microsoft Zira provides synthetic English narration. The itinerary is fictional. No passenger interview, airline response or sent message is depicted.

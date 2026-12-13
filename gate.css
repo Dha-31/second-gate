@@ -1,4 +1,5 @@
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 :root{--blue:#073fdb;--edge:#cbd6e6;--ink:#0b162e}
 body{margin:0;color:var(--ink);background:#edf3fb;font:16px/1.45 "Segoe UI",Arial,sans-serif}
 main,nav{width:min(1240px,94%);margin:auto}
@@ -94,6 +95,9 @@ table th:nth-child(2){width:16%}
 #dims label{font-size:14px}
 }
 .flight button:focus-visible{outline-offset:-5px}
+.skip:not(:focus){position:absolute;clip-path:inset(50%);width:1px;height:1px;min-height:0;padding:0;overflow:hidden}
+#queue button{overflow-wrap:anywhere}
+#error.hint{color:#40506b}
 #result>.actions{margin:0 0 12px;gap:6px}
 #flightTitle{overflow-wrap:anywhere;font-size:20px}
 #update{background:#edf3ff}

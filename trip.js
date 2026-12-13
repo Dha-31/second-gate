@@ -34,12 +34,25 @@ function inspect(values,leg){
     changes.includes('unknown')?2:leg.before!==leg.after?3:4;
   return {result,changes,rank};
 }
+function pending(leg){
+  if(leg.scope==='international') return 'Outside domestic scope';
+  if(!leg.carrier && !leg.after) return 'Find operator and current aircraft';
+  if(!leg.carrier) return 'Find operating carrier';
+  if(leg.carrier==='Other') return 'Ask operator for limits';
+  if(!leg.after) return 'Find current aircraft';
+  if(leg.restored) return 'Recheck saved flight rules';
+  if(!leg.confirmed) return 'Verify applicable rules';
+  if(!leg.before) return 'Original aircraft unknown';
+  return 'Complete measurements';
+}
 function render(){
   const values = dims(), size = Gate.measurements(values);
   const errors = axes.filter((_,i)=>size[i]===null);
   $('#download').disabled=demo||errors.length>0;
   $('#saveHint').textContent=demo?'Start your own trip to save it.':errors.length?'Complete all three measurements to save.':'';
-  $('#error').textContent = errors.length ? 'Enter a positive number for '+errors.join(', ')+'.' : '';
+  const invalid=values.some((value,i)=>value.trim() && size[i]===null);
+  $('#error').className=invalid?'':'hint';
+  $('#error').textContent = errors.length ? (invalid?'Enter a positive number for ':'Still needed: ')+errors.join(', ')+'.' : '';
   inputs.forEach((el,i)=>el.setAttribute('aria-invalid',size[i]===null && !!el.value));
   $('#context').textContent = demo ? 'Simulated notice · Select a flight to compare.' : 'Select a flight to compare its limits.';
   $('#add').hidden = !legs[0].route;
@@ -48,7 +61,8 @@ function render(){
   const checks=legs.map(leg=>inspect(values,leg));
   const queue=$('#queue');
   queue.replaceChildren();
-  const priority=checks.map((item,i)=>({...item,i})).sort((a,b)=>a.rank-b.rank);
+  const priority=checks.map((item,i)=>({...item,i,review:pending(legs[i])==='Recheck saved flight rules'}))
+    .sort((a,b)=>a.rank-b.rank || Number(a.review)-Number(b.review));
   for(const {rank,i,result,changes} of priority){
     if(rank===4) continue;
     const jump=document.createElement('button');
@@ -57,9 +71,10 @@ function render(){
       const label=changes[j]==='unknown'?'Over now':labels[changes[j]];
       return [axis+' · '+label+' ('+(-result.current.margins[j])+' cm)'];
     });
-    const task=over.length?over.join(' / '):rank===2?'Verify missing details':'Reconfirm changed aircraft';
-    jump.textContent='Flight '+(i+1)+' · '+task+' →';
-    jump.onclick=()=>$('#list').children[i].firstElementChild.click();
+    const task=over.length?over.join(' / '):rank===2?pending(legs[i]):'Reconfirm changed aircraft';
+    jump.textContent=legs[i].route+' · '+task+' →';
+    jump.onclick=()=>legs[i].restored && legs[i].carrier && legs[i].after && legs[i].carrier!=='Other'
+      ?openEditor(i):$('#list').children[i].firstElementChild.click();
     queue.append(jump);
   }
   if(!queue.children.length) queue.textContent='No dimensional conflicts found. Confirm all arrangements with the operator.';
@@ -71,7 +86,7 @@ function render(){
     choose.setAttribute('aria-pressed',i===selected);
     choose.textContent = (i+1)+'  ·  '+(leg.route || 'Add flight details');
     const sub = document.createElement('small');
-    sub.textContent = (leg.before||'Unknown')+' → '+(leg.after||'Unknown')+' · '+summary(result,changes);
+    sub.textContent = (leg.before||'Unknown')+' → '+(leg.after||'Unknown')+' · '+(result.current.status==='unknown'?pending(leg):summary(result,changes));
     if(result.current.status==='over') sub.className='bad';
     choose.append(sub);
     choose.onclick = ()=>{
@@ -96,7 +111,7 @@ function render(){
   title.textContent = conflicts.join(' · ') || (current.status==='within'?'Within published dimensions':'Confirmation needed');
   $('#overview').textContent=(demo?'Example · ':'')+'Flight '+(selected+1)+' · '+title.textContent+' ↓';
   const reason = leg.scope==='international' ? 'International flight outside this table’s scope. Ask the operator for limits.' :
-    !leg.confirmed ? 'Ask the operator which rules apply. Edit the flight to confirm scope.' :
+    !leg.confirmed ? pending(leg)+'. Use Edit to update the flight.' :
     !current.limits[0] ? 'Check the operator, aircraft and applicable limits.' :
     current.margins.includes(null) ? 'Some measurements are missing or invalid.' :
     old.status==='unknown' ? 'Original comparison unavailable.' :
@@ -213,6 +228,7 @@ $('#remove').onclick=()=>{
   $('.active button').focus();
 };
 $('#add').onclick=()=>openEditor(legs.length);
+$('#nextFlight').onclick=$('#add').onclick;
 $('#update').onclick=()=>openEditor(selected,'update');
 $('#mode').onclick=()=>{
   if(demo) openEditor(0,'start');
@@ -220,12 +236,16 @@ $('#mode').onclick=()=>{
 };
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>$('#'+b.dataset.open).showModal());
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-$('#prepare').onclick=()=>{
+function fillDraft(){
   const leg=legs[selected];
   $('#draftInfo').textContent=demo?'Simulated example. Start your own trip before contacting an airline.':'Check these details before sharing with your operator.';
   $('#contact').hidden=!['Qantas','QantasLink'].includes(leg.carrier);
   $('#copied').textContent='';
-  $('textarea').value=(demo?'[Simulated example]\n':'')+Gate.message(dims(),{...leg,carrier:leg.carrier==='Other'?'Other – '+(leg.operator||'unconfirmed'):leg.carrier});
+  $('textarea').value=(demo?'[Simulated example]\n':'')+Gate.message(dims(),{...leg,carrier:leg.carrier==='Other'?'Other – '+(leg.operator||'unconfirmed'):leg.carrier},$('#helper').checked);
+}
+$('#helper').onchange=fillDraft;
+$('#prepare').onclick=()=>{
+  fillDraft();
   $('#message').showModal();
 };
 $('#copy').onclick=async()=>{
@@ -249,7 +269,7 @@ function readTrip(data){
       typeof operator!=='string'||operator.length>50||
       !['','Qantas','QantasLink','Other'].includes(carrier)||
       !knownModel(before)||!knownModel(after)) throw Error();
-    return {route,carrier,before,after,operator,domestic:false,scope:'',confirmed:false};
+    return {route,carrier,before,after,operator,domestic:false,scope:'',confirmed:false,restored:true};
   });
   return {flights,size:data.size};
 }

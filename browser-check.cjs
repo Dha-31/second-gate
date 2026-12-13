@@ -37,6 +37,10 @@ async function run(browser) {
   await tap('#prepare');
   const draft = await find('textarea').inputValue();
   assert.match(draft,/previous conflict cleared/);
+  await tap('#helper');
+  assert.match(await find('textarea').inputValue(),/on behalf of the traveller/);
+  assert.doesNotMatch(await find('textarea').inputValue(),/my chair|my powered/i);
+  await tap('#helper');
   await tap('#copy');
   assert.equal(await page.evaluate(() => window.captured),draft);
   await page.evaluate(() => { navigator.clipboard.writeText = async () => {throw Error()} });
@@ -45,6 +49,9 @@ async function run(browser) {
   await escape();
   await inputs.first().fill('70');
   await tap('#update');
+  assert(!await find('#other').isVisible());
+  await set('carrier','Other');
+  assert(await find('#other').isVisible());
   assert.equal(await find('[name=before]').inputValue(),'B737');
   assert(!await confirmed.isChecked());
   await set('carrier','Qantas');
@@ -69,6 +76,15 @@ async function run(browser) {
   assert.match(await note(),/Confirmation needed/);
   await tap('#prepare');
   assert.doesNotMatch(await find('textarea').inputValue(),/Table 1/);
+  await escape();
+  await edit();
+  await set('carrier','');
+  await set('after','');
+  await tap('#edit .primary');
+  await tap('#prepare');
+  await tap('#helper');
+  assert.match(await find('textarea').inputValue(),/Which airline will operate/);
+  assert.match(await find('textarea').inputValue(),/on behalf of the traveller/);
   await escape();
 
   for (const [card,base,size,aircraft,excess] of [
@@ -118,6 +134,10 @@ async function run(browser) {
     assert.equal(await inputs.nth(1).inputValue(),String(size[1]));
     assert.match(await note(),/Confirmation needed/);
     assert.equal(await find('#queue button').count(),3);
+    assert.match(await find('#queue button').first().innerText(),/Find current aircraft/);
+    await find('#queue button').last().tap();
+    assert(await find('#editor').isVisible());
+    await escape();
     console.log('Simulated task',card,'passed');
   }
   await page.reload();

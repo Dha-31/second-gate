@@ -36,32 +36,64 @@ A separate [boundary check](boundaries.test.cjs) tested 57,024 synthetic cases a
 
 ## Two-minute demonstration
 
-The itinerary, aircraft change and chair measurements are fictional. Use the sample throughout. The timing includes pauses for the on-screen actions.
+The example and change notice are simulated. The video uses timed screen captures of the working site, with English captions and a synthetic voice.
 
-### 0:00–0:20 · Show the sample itinerary
+### 00:00–00:08 · After the headlines
 
-> In 2019, Monica McGhie reached Canberra without her wheelchair. She couldn’t use the loan chair independently. Qantas cited a booking error. In 2026, travel specialists reported another height mismatch discovered after booking.
+> A traveller reached Canberra without her wheelchair. She could not use the loan chair independently.
 
-### 0:20–0:35 · Point to the simulated change
+### 00:08–00:16 · The booking gap
 
-> Qantas says a plane change can invalidate prior approval. Will It Fly already checks connections and offers call scripts. Our question is what changed on this particular connection.
+> Qantas cited a booking error. Seven years later, travel specialists reported a different chair was too tall.
 
-### 0:35–0:55 · Trace both legs
+### 00:16–00:24 · Why recheck?
 
-> Here’s a simulated trip. My chair travels at seventy centimetres wide, a hundred high and a hundred and ten long. Melbourne to Sydney stays on an A330. For Sydney to Canberra, a Boeing 737 replaces a Dash 8.
+> Neither story proves a swap. But Qantas says changing planes can invalidate earlier equipment approval.
 
-### 0:55–1:15 · Show the three margins for SYD → CBR
+### 00:24–00:32 · Other tools
 
-> Using the Qantas table for both planes, width and length allowances increase. But the height limit drops from a hundred and thirty centimetres to eighty-four. I had thirty centimetres to spare. Now I’m sixteen over on the second leg.
+> Will It Fly already checks each leg. Second Gate asks what changed on the same booking.
 
-### 1:15–1:35 · Change width to 90 and keep height at 100
+### 00:32–00:40 · Simulated trip
 
-> Now try a wider chair. Both planes show a problem, so a simple yes or no looks unchanged. But the five-centimetre width problem disappeared. The new problem is height. That changes what I need to ask about.
+> Here is a simulated trip. The chair travels seventy centimetres wide, a hundred high and a hundred and ten long.
 
-### 1:35–1:55 · Show the aircraft list, select Prepare message and copy the draft
+### 00:40–00:48 · First flight
 
-> These other aircraft meet the size limits. There’s no guarantee they fly this route. My message gives the operator the exact changes and asks about alternatives. Only the operator can confirm carriage, including weight, batteries and handling.
+> The first flight to Sydney stays on the same aircraft. All three measurements are within the published limits.
 
-### 1:55–2:00 · Hold on the draft
+### 00:48–00:56 · Second flight
 
-> I can ask about another flight before leaving home.
+> On the connection to Canberra, a Boeing seven thirty seven replaces a Dash Eight.
+
+### 00:56–01:04 · Check the rules
+
+> Check the current operator and confirm the table applies. If you are unsure, leave it unconfirmed.
+
+### 01:04–01:12 · What changed?
+
+> The new aircraft allows more width and length, but the height limit drops by forty six centimetres.
+
+### 01:12–01:20 · New conflict
+
+> Thirty centimetres to spare becomes sixteen over. That is the flight to ask about before leaving home.
+
+### 01:20–01:28 · A second chair
+
+> Now try a wider chair. Both aircraft have a problem. A simple yes or no would look unchanged.
+
+### 01:28–01:36 · Two different problems
+
+> The width problem has cleared. The height problem is new. The operator needs to know exactly what changed.
+
+### 01:36–01:44 · Ask about alternatives
+
+> These aircraft meet the listed dimensions. Only the airline knows which alternatives are available on this route.
+
+### 01:44–01:52 · Prepare a message
+
+> The draft carries both sets of limits and the exact differences. The traveller decides whether to send it.
+
+### 01:52–02:00 · Before you leave
+
+> Ask about another flight and recheck batteries, weight and handling. Only the operator can confirm carriage.

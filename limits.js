@@ -82,13 +82,15 @@
     return (value > 0 ? '+' : '') + value + ' cm';
   }
 
-  function message(dims, leg) {
+  function message(dims, leg, helper=false) {
+    const owner=helper?'the traveller’s':'my';
     const clean = value => String(value ?? '').trim().replace(/\s+/g, ' ') || 'unconfirmed';
     const size = measurements(dims);
     const result = check(dims, leg);
     const { old, current } = result;
     const lines = [
-      'Hello, could you please reconfirm the transport arrangements for my powered wheelchair?',
+      (helper?'Hello, I am writing on behalf of the traveller. Could':'Hello, could')+
+        ' you please reconfirm the transport arrangements for '+owner+' powered wheelchair?',
       '',
       'Flight or route: ' + clean(leg.route),
       'Current operating carrier: ' + clean(leg.carrier),
@@ -98,6 +100,9 @@
         axis + ' ' + (size[i] === null ? 'unconfirmed' : size[i] + ' cm')).join(', ') + '.',
       ''
     ];
+    if (!leg.carrier || leg.carrier==='Other – unconfirmed') {
+      lines.push('Which airline will operate this flight, and how can I reach its assistance team?');
+    }
     if (old.limits[0] === null && current.limits[0] === null) {
       lines.push('I could not verify a change in limits. Please confirm the aircraft and the applicable mobility aid limits.');
     } else {
@@ -112,12 +117,12 @@
         const now = current.margins[i];
         const axis = axes[i];
         const label = axis[0].toUpperCase() + axis.slice(1);
-        const conflict = now !== null && now < 0 ? ' My chair exceeds the current ' + axis + ' limit by ' + (-now) + ' cm.' : '';
+        const conflict = now !== null && now < 0 ? (helper?' The traveller’s':' My')+' chair exceeds the current ' + axis + ' limit by ' + (-now) + ' cm.' : '';
         lines.push(label + ': ' + marginText(old.margins[i]) + ' to ' + marginText(now) +
           ' (' + descriptions[change] + ').' + conflict);
       });
     }
-    lines.push('', 'Can you confirm whether my chair can travel on this flight, including any weight, battery and handling requirements? If it cannot, what alternatives are available? Thank you.');
+    lines.push('', 'Can you confirm whether '+owner+' chair can travel on this flight, including any weight, battery and handling requirements? If it cannot, what alternatives are available? Thank you.');
     return lines.join('\n');
   }
 

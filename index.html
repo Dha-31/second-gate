@@ -24,6 +24,7 @@
 <button data-open="files" class="outline">Save or open a trip</button>
 </aside>
 <section id="result" tabindex="-1" aria-labelledby="flightTitle" aria-describedby="notice">
+<button id="nextFlight" class="skip">Add another flight</button>
 <div class="actions"><h2 id="flightTitle"></h2><button id="update">New aircraft notice</button></div>
 <div id="notice" role="status"></div>
 <div id="diagram" aria-hidden="true"></div>
@@ -74,6 +75,7 @@
 <p>QantasLink arrangements may differ. Confirm which limits apply, especially if the operator changed. Published maxima cannot predict actual loading or approval.</p>
 <button data-close>Close</button></dialog>
 <dialog id="message" aria-labelledby="msgTitle"><h2 id="msgTitle">Message to the operator</h2><p id="draftInfo"></p>
+<label class="tick"><input id="helper" type="checkbox">I’m asking on behalf of the traveller</label>
 <textarea readonly aria-label="Message draft" rows="12"></textarea>
 <button class="primary" id="copy">Copy message</button><div role="status" id="copied"></div>
 <div class="actions"><button data-close>Close</button><a id="contact" href="https://www.qantas.com/en-au/travel-information/specific-needs-assistance/contact-us" target="_blank" rel="noreferrer">Qantas assistance ↗</a></div></dialog>
